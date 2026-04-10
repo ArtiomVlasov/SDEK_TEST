@@ -1,0 +1,63 @@
+package httpserver
+
+import (
+	"context"
+	"net/http"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+
+	"wishlist-api/internal/config"
+	"wishlist-api/internal/response"
+)
+
+type Server struct {
+	server *http.Server
+}
+
+type DBPingFunc func(context.Context) error
+
+func New(cfg config.HTTPConfig, dbPing DBPingFunc) *Server {
+	router := chi.NewRouter()
+
+	router.Use(middleware.RequestID)
+	router.Use(middleware.RealIP)
+	router.Use(middleware.Logger)
+	router.Use(middleware.Recoverer)
+	router.Use(middleware.Timeout(30 * time.Second))
+
+	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
+		response.JSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
+	router.Get("/ready", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+
+		if err := dbPing(ctx); err != nil {
+			response.Error(w, http.StatusServiceUnavailable, "database is not ready")
+			return
+		}
+
+		response.JSON(w, http.StatusOK, map[string]string{"status": "ready"})
+	})
+
+	return &Server{
+		server: &http.Server{
+			Addr:         cfg.Address,
+			Handler:      router,
+			ReadTimeout:  cfg.ReadTimeout,
+			WriteTimeout: cfg.WriteTimeout,
+			IdleTimeout:  cfg.IdleTimeout,
+		},
+	}
+}
+
+func (s *Server) Run() error {
+	return s.server.ListenAndServe()
+}
+
+func (s *Server) Shutdown(ctx context.Context) error {
+	return s.server.Shutdown(ctx)
+}
