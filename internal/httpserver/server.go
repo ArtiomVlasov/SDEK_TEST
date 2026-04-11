@@ -10,6 +10,7 @@ import (
 
 	"wishlist-api/internal/auth"
 	"wishlist-api/internal/config"
+	"wishlist-api/internal/publicwishlist"
 	"wishlist-api/internal/response"
 	"wishlist-api/internal/wishlist"
 	"wishlist-api/internal/wishlistitem"
@@ -27,6 +28,7 @@ func New(
 	authHandler *auth.Handler,
 	wishlistHandler *wishlist.Handler,
 	wishlistItemHandler *wishlistitem.Handler,
+	publicWishlistHandler *publicwishlist.Handler,
 	authMiddleware func(http.Handler) http.Handler,
 ) *Server {
 	router := chi.NewRouter()
@@ -54,6 +56,7 @@ func New(
 	})
 
 	router.Mount("/auth", authHandler.Routes())
+	router.Mount("/public/wishlists", publicWishlistHandler.Routes())
 	router.With(authMiddleware).Get("/me", authHandler.Me)
 	router.With(authMiddleware).Mount("/wishlists/{wishlistID}/items", wishlistItemHandler.Routes())
 	router.With(authMiddleware).Mount("/wishlists", wishlistHandler.Routes())

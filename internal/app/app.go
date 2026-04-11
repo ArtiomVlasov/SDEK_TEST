@@ -12,6 +12,7 @@ import (
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/httpserver"
 	"wishlist-api/internal/migrations"
+	"wishlist-api/internal/publicwishlist"
 	"wishlist-api/internal/storage/postgres"
 	"wishlist-api/internal/wishlist"
 	"wishlist-api/internal/wishlistitem"
@@ -40,13 +41,16 @@ func Run(ctx context.Context) error {
 	userRepo := postgres.NewUserRepository(db)
 	wishlistRepo := postgres.NewWishlistRepository(db)
 	wishlistItemRepo := postgres.NewWishlistItemRepository(db)
+	publicWishlistRepo := postgres.NewPublicWishlistRepository(db)
 	tokenManager := auth.NewJWTManager(cfg.Auth)
 	authService := auth.NewService(userRepo, tokenManager)
 	wishlistService := wishlist.NewService(wishlistRepo)
 	wishlistItemService := wishlistitem.NewService(wishlistItemRepo)
+	publicWishlistService := publicwishlist.NewService(publicWishlistRepo)
 	authHandler := auth.NewHandler(authService)
 	wishlistHandler := wishlist.NewHandler(wishlistService)
 	wishlistItemHandler := wishlistitem.NewHandler(wishlistItemService)
+	publicWishlistHandler := publicwishlist.NewHandler(publicWishlistService)
 
 	server := httpserver.New(
 		cfg.HTTP,
@@ -54,6 +58,7 @@ func Run(ctx context.Context) error {
 		authHandler,
 		wishlistHandler,
 		wishlistItemHandler,
+		publicWishlistHandler,
 		auth.Middleware(tokenManager),
 	)
 	serverErrCh := make(chan error, 1)
