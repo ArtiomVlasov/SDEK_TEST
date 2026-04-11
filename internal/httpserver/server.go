@@ -12,6 +12,7 @@ import (
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/response"
 	"wishlist-api/internal/wishlist"
+	"wishlist-api/internal/wishlistitem"
 )
 
 type Server struct {
@@ -25,6 +26,7 @@ func New(
 	dbPing DBPingFunc,
 	authHandler *auth.Handler,
 	wishlistHandler *wishlist.Handler,
+	wishlistItemHandler *wishlistitem.Handler,
 	authMiddleware func(http.Handler) http.Handler,
 ) *Server {
 	router := chi.NewRouter()
@@ -53,6 +55,7 @@ func New(
 
 	router.Mount("/auth", authHandler.Routes())
 	router.With(authMiddleware).Get("/me", authHandler.Me)
+	router.With(authMiddleware).Mount("/wishlists/{wishlistID}/items", wishlistItemHandler.Routes())
 	router.With(authMiddleware).Mount("/wishlists", wishlistHandler.Routes())
 
 	return &Server{
