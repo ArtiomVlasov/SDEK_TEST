@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"wishlist-api/internal/apidocs"
 	"wishlist-api/internal/auth"
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/publicwishlist"
@@ -53,6 +54,12 @@ func New(
 		}
 
 		response.JSON(w, http.StatusOK, map[string]string{"status": "ready"})
+	})
+
+	router.Get("/docs/openapi.yaml", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/yaml")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(apidocs.OpenAPI)
 	})
 
 	router.Mount("/auth", authHandler.Routes())
