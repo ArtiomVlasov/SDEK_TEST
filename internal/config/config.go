@@ -10,6 +10,7 @@ import (
 type Config struct {
 	App        AppConfig
 	HTTP       HTTPConfig
+	Auth       AuthConfig
 	Database   DatabaseConfig
 	Migrations MigrationConfig
 }
@@ -25,6 +26,11 @@ type HTTPConfig struct {
 	WriteTimeout    time.Duration
 	IdleTimeout     time.Duration
 	ShutdownTimeout time.Duration
+}
+
+type AuthConfig struct {
+	JWTSecret string
+	TokenTTL  time.Duration
 }
 
 type DatabaseConfig struct {
@@ -88,6 +94,11 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
+	tokenTTL, err := durationFromEnv("AUTH_TOKEN_TTL", 24*time.Hour)
+	if err != nil {
+		return Config{}, err
+	}
+
 	return Config{
 		App: AppConfig{
 			Name:        getEnv("APP_NAME", "wishlist-api"),
@@ -99,6 +110,10 @@ func Load() (Config, error) {
 			WriteTimeout:    writeTimeout,
 			IdleTimeout:     idleTimeout,
 			ShutdownTimeout: shutdownTimeout,
+		},
+		Auth: AuthConfig{
+			JWTSecret: getEnv("AUTH_JWT_SECRET", "super-secret-change-me"),
+			TokenTTL:  tokenTTL,
 		},
 		Database: DatabaseConfig{
 			URL:             getEnv("DATABASE_URL", "postgres://wishlist:wishlist@db:5432/wishlist?sslmode=disable"),

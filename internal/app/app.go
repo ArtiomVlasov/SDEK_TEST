@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 
+	"wishlist-api/internal/auth"
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/httpserver"
 	"wishlist-api/internal/migrations"
@@ -34,7 +35,12 @@ func Run(ctx context.Context) error {
 		return fmt.Errorf("apply migrations: %w", err)
 	}
 
-	server := httpserver.New(cfg.HTTP, db.Ping)
+	userRepo := postgres.NewUserRepository(db)
+	tokenManager := auth.NewJWTManager(cfg.Auth)
+	authService := auth.NewService(userRepo, tokenManager)
+	authHandler := auth.NewHandler(authService)
+
+	server := httpserver.New(cfg.HTTP, db.Ping, authHandler, auth.Middleware(tokenManager))
 	serverErrCh := make(chan error, 1)
 
 	go func() {

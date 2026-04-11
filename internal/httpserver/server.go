@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"wishlist-api/internal/auth"
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/response"
 )
@@ -18,7 +19,7 @@ type Server struct {
 
 type DBPingFunc func(context.Context) error
 
-func New(cfg config.HTTPConfig, dbPing DBPingFunc) *Server {
+func New(cfg config.HTTPConfig, dbPing DBPingFunc, authHandler *auth.Handler, authMiddleware func(http.Handler) http.Handler) *Server {
 	router := chi.NewRouter()
 
 	router.Use(middleware.RequestID)
@@ -42,6 +43,9 @@ func New(cfg config.HTTPConfig, dbPing DBPingFunc) *Server {
 
 		response.JSON(w, http.StatusOK, map[string]string{"status": "ready"})
 	})
+
+	router.Mount("/auth", authHandler.Routes())
+	router.With(authMiddleware).Get("/me", authHandler.Me)
 
 	return &Server{
 		server: &http.Server{
