@@ -13,6 +13,7 @@ import (
 	"wishlist-api/internal/config"
 	"wishlist-api/internal/publicwishlist"
 	"wishlist-api/internal/response"
+	"wishlist-api/internal/webui"
 	"wishlist-api/internal/wishlist"
 	"wishlist-api/internal/wishlistitem"
 )
@@ -39,6 +40,9 @@ func New(
 	router.Use(middleware.Logger)
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Timeout(30 * time.Second))
+
+	router.Get("/", webui.Index)
+	router.Handle("/assets/*", http.StripPrefix("/", webui.Assets()))
 
 	router.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		response.JSON(w, http.StatusOK, map[string]string{"status": "ok"})

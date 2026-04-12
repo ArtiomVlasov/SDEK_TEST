@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDEK Whishlist</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div>
+          <h1>CDEK Whishlist</h1>
+          <p>Простой интерфейс для авторизации, вишлистов, подарков и публичного бронирования.</p>
+        </div>
+        <div class="header-actions">
+          <a class="button secondary" href="/docs/openapi.yaml" target="_blank" rel="noreferrer">OpenAPI</a>
+          <button id="refresh-all" class="button primary" type="button">Обновить</button>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Авторизация</h2>
+          <span id="session-badge" class="badge">Не авторизован</span>
+        </div>
+        <form id="auth-form" class="form-grid">
+          <label>
+            <span>Email</span>
+            <input id="auth-email" name="email" type="email" placeholder="user@example.com" required />
+          </label>
+          <label>
+            <span>Пароль</span>
+            <input id="auth-password" name="password" type="password" placeholder="secret123" required />
+          </label>
+          <div class="actions">
+            <button id="register-button" class="button primary" type="submit">Регистрация</button>
+            <button id="login-button" class="button secondary" type="button">Войти</button>
+            <button id="logout-button" class="button secondary" type="button">Выйти</button>
+          </div>
+        </form>
+        <div id="current-user" class="info-box muted">Активной сессии нет</div>
+        <textarea id="token-view" rows="5" readonly placeholder="JWT токен"></textarea>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Вишлисты</h2>
+          <button id="load-wishlists" class="button secondary" type="button">Перезагрузить</button>
+        </div>
+        <div class="two-col">
+          <div>
+            <p id="wishlist-mode" class="muted">Режим создания</p>
+            <form id="wishlist-form" class="form-grid">
+              <label>
+                <span>Название события</span>
+                <input id="wishlist-event-name" type="text" placeholder="День рождения" required />
+              </label>
+              <label>
+                <span>Описание</span>
+                <textarea id="wishlist-description" rows="3" placeholder="Вишлист ко дню рождения"></textarea>
+              </label>
+              <label>
+                <span>Дата события</span>
+                <input id="wishlist-event-date" type="date" required />
+              </label>
+              <div class="actions">
+                <button id="wishlist-save" class="button primary" type="submit">Сохранить</button>
+                <button id="wishlist-reset" class="button secondary" type="button">Сбросить</button>
+              </div>
+            </form>
+          </div>
+          <div>
+            <p id="wishlist-count" class="muted">0 шт.</p>
+            <div id="wishlist-list" class="list empty">Войдите, чтобы загрузить вишлисты.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Подарки</h2>
+          <span id="selected-wishlist-label" class="badge">Вишлист не выбран</span>
+        </div>
+        <div class="two-col">
+          <div>
+            <p id="item-mode" class="muted">Режим создания</p>
+            <form id="item-form" class="form-grid">
+              <label>
+                <span>Название</span>
+                <input id="item-name" type="text" placeholder="Название подарка" required />
+              </label>
+              <label>
+                <span>Описание</span>
+                <textarea id="item-description" rows="3" placeholder="Описание подарка"></textarea>
+              </label>
+              <label>
+                <span>Ссылка на товар</span>
+                <input id="item-product-url" type="url" placeholder="https://example.com/product" />
+              </label>
+              <label>
+                <span>Приоритет</span>
+                <select id="item-priority">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5" selected>5</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button id="item-save" class="button primary" type="submit">Сохранить</button>
+                <button id="item-reset" class="button secondary" type="button">Сбросить</button>
+              </div>
+            </form>
+          </div>
+          <div>
+            <p id="item-count" class="muted">0 шт.</p>
+            <div id="item-list" class="list empty">Сначала выберите вишлист.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Публичный доступ</h2>
+          <button id="use-selected-token" class="button secondary" type="button">Взять токен выбранного</button>
+        </div>
+        <form id="public-form" class="inline-form">
+          <input id="public-token" type="text" placeholder="Публичный токен" />
+          <button class="button primary" type="submit">Загрузить</button>
+        </form>
+        <div id="public-view" class="list empty">Введите токен, чтобы посмотреть публичный вишлист.</div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Журнал действий</h2>
+          <button id="clear-status" class="button secondary" type="button">Очистить</button>
+        </div>
+        <pre id="status-log" class="status-log">Интерфейс готов.</pre>
+      </section>
+    </main>
+
+    <script src="/assets/app.js" defer></script>
+  </body>
+  </html>
